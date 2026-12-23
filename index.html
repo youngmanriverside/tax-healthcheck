@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Noto+Serif+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--panel:light-dark(#f4f5f7,#171b22);--line:light-dark(#d9dce1,#2a303a);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#555c68,#a4abb7);--red:light-dark(#c1121f,#ff5a63);--blue:light-dark(#0b4f8a,#6aa9e8);--soft:light-dark(#e6eef6,#1a2633)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--panel:light-dark(#f4f5f7,#171b22);--line:light-dark(#d9dce1,#2a303a);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#555c68,#a4abb7);--red:light-dark(#c1121f,#ff5a63);--blue:light-dark(#0b4f8a,#6aa9e8);--soft:light-dark(#e6eef6,#1a2633);--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--cx:light-dark(#c9cdd4,#454c58)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -33,7 +33,7 @@ p{margin:0 0 12px;max-width:70ch}
 .who input:checked+span{border-color:var(--blue);background:var(--soft);box-shadow:inset 0 0 0 1px var(--blue)}
 input:focus-visible+span,input:focus-visible,select:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,40px);align-items:start}
-@media(max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}#out{order:-1}}
+@media(max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
 fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px 4px;margin:0 0 14px}
 legend{font-weight:700;padding:0 6px}
 .f{display:grid;grid-template-columns:minmax(0,1fr) 13em;gap:8px;align-items:center;margin-bottom:10px}
@@ -79,6 +79,30 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 button{font:inherit;height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 a{color:var(--blue)}
 @media(max-width:600px){table{font-size:13px}.f{grid-template-columns:minmax(0,1fr) 10.5em}}
+.sld{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--blue)}
+.flow{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:18px;align-items:center;margin:8px 0 6px}
+.flow svg{width:100%;max-width:220px;margin:0 auto;display:block}
+.flow text{fill:var(--ink);text-anchor:middle}
+.leg{display:grid;gap:6px;font-size:15px}
+.leg div{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:center}
+.leg i,.key i{width:12px;height:12px;border-radius:3px}
+.leg b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 4px}
+.col{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:13px;border:0;background:none;color:var(--ink);padding:6px 2px;height:auto;border-radius:8px}
+.col[aria-pressed=true]{background:var(--soft);font-weight:700;box-shadow:inset 0 0 0 1px var(--blue)}
+.plot{height:150px;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:1px solid var(--line)}
+.plot em{font-style:normal;font-weight:700;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.plot span{width:24px;margin-top:2px;flex:none}
+.plot span:first-of-type{border-radius:4px 4px 0 0}
+.tops{display:grid;gap:8px}
+.tip{display:grid;grid-template-columns:2em minmax(0,1fr);gap:10px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.tip>span{width:2em;height:2em;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:var(--bg);font-weight:700}
+.tip b{display:block}.tip em{font-style:normal;color:var(--red);font-weight:700;font-size:18px}
+.year{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:8px 0 12px}
+@media(max-width:600px){.year{grid-template-columns:repeat(6,minmax(0,1fr))}.flow{grid-template-columns:minmax(0,1fr)}}
+.year button{height:56px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px}
+.year button[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
+.year i{display:flex;gap:3px;height:8px}.year i s{width:8px;height:8px;border-radius:50%;background:var(--blue);display:block}
 </style>
 </head>
 <body>
@@ -87,6 +111,7 @@ a{color:var(--blue)}
 <div class="wrap">
 <h1>小老闆稅務健檢</h1>
 <p class="mute">選身分、填收入，馬上看到一年大概繳多少稅、最值得做的事，和接下來要報什麼。</p>
+<p class="note">這是粗估工具，不是報稅依據；實際稅額以國稅局核定為準。</p>
 <div class="who" role="radiogroup" aria-label="營業身分">
 <label><input type="radio" name="who" id="w1" value="free" checked><span><b>接案／自由工作者</b><small>未辦營業登記</small></span></label>
 <label><input type="radio" name="who" id="w2" value="small"><span><b>小規模營業人</b><small>免用發票，查定 1%</small></span></label>
@@ -102,8 +127,8 @@ a{color:var(--blue)}
 <form id="form" onsubmit="return false">
 <fieldset>
 <legend>全年收入與費用</legend>
-<div class="f"><label for="rev">營業收入（未稅）</label><input type="number" id="rev" value="1200000" min="0" step="10000" inputmode="numeric"></div>
-<div class="f"><label for="exp">有憑證的成本費用<small>房租、器材、材料、交通、外包等</small></label><input type="number" id="exp" value="300000" min="0" step="10000" inputmode="numeric"></div>
+<div class="f"><label for="rev">營業收入（未稅）</label><input type="number" id="rev" value="1200000" min="0" step="10000" inputmode="numeric"><input type="range" class="sld" id="revR" data-for="rev" min="0" max="6000000" step="10000" aria-label="拖曳調整收入"></div>
+<div class="f"><label for="exp">有憑證的成本費用<small>房租、器材、材料、交通、外包等</small></label><input type="number" id="exp" value="300000" min="0" step="10000" inputmode="numeric"><input type="range" class="sld" id="expR" data-for="exp" min="0" max="4000000" step="10000" aria-label="拖曳調整費用"></div>
 <div class="f bz"><label for="pur">其中有載營業稅額的發票（未稅）</label><input type="number" id="pur" value="200000" min="0" step="10000" inputmode="numeric"></div>
 <div class="f co"><label for="boss">老闆從公司領的年薪<small>上面的成本費用不要含這筆</small></label><input type="number" id="boss" value="600000" min="0" step="10000" inputmode="numeric"></div>
 <div class="f sh"><label for="share">你的出資／持股比例（%）</label><input type="number" id="share" value="100" min="0" max="100" step="1" inputmode="numeric"></div>
@@ -143,14 +168,14 @@ a{color:var(--blue)}
 <div id="out">
 <h2 id="outh">一年大概繳多少</h2>
 <div class="total"><span class="big" id="tot"></span><span class="mute" id="totl"></span></div>
-<div class="stack" id="stk"></div>
-<div class="key"><span><i style="background:var(--blue)"></i>稅後可用</span><span><i style="background:var(--red)"></i>所得稅</span><span><i style="background:#e8a33d"></i>營業稅</span><span><i style="background:#8a8f99"></i>補充保費</span></div>
+<div class="flow" id="stk"></div>
 <div id="warn"></div>
 <div id="top"></div>
+<h3 style="margin-top:20px">換個身分，稅費差多少</h3>
+<div class="cols" id="cmp"></div>
+<div class="key"><span><i style="display:inline-block;background:var(--c2)"></i>所得稅</span><span><i style="display:inline-block;background:var(--c3)"></i>營業稅</span><span><i style="display:inline-block;background:var(--c4)"></i>補充保費</span></div>
+<p class="note">點柱子可切換身分。行號和公司的營業稅通常向客戶加收，這裡當作你負擔（最壞情況）。</p>
 <details><summary>計算明細</summary><table id="det" style="margin-top:8px"></table></details>
-<details><summary>換個身分會怎樣</summary>
-<p class="note" style="margin-top:8px">行號和公司的 5% 營業稅通常向客戶加收；若你的價格無法加稅，它就是你的成本。下表把它算進去。</p>
-<div class="cmp" id="cmp"></div></details>
 <details id="check"><summary>全部減稅方案</summary>
 <p class="note" style="margin-top:8px">估計節稅以你目前的邊際稅率 <b id="mr"></b> 粗算。</p>
 <div class="plans" id="plans"></div></details>
@@ -162,6 +187,8 @@ a{color:var(--blue)}
 <div class="wrap">
 <h2>接下來要做的事</h2>
 <p class="mute" id="calintro"></p>
+<p class="note">圓點代表該月要辦的事，點月份看內容。</p>
+<div class="year" id="year" role="group" aria-label="選月份"></div>
 <div class="cal" id="cal"></div>
 <details><summary>看全年</summary><div class="cal" id="calall"></div></details>
 <p class="note" style="margin-top:14px">遇假日順延，以財政部公告為準。帳簿憑證至少保存 5 年。</p>
@@ -323,7 +350,7 @@ function render(){
   $('tot').textContent=yuan(R.total);
   $('totl').textContent='全年稅費合計，約占收入 '+(income>0?(R.total/income*100).toFixed(1):'0')+'%';
   const keep=Math.max(0,income-cost-R.total),base=Math.max(1,keep+R.total);
-  $('stk').innerHTML=[[keep,'var(--blue)'],[Math.max(0,R.inc)+B.cit,'var(--red)'],[B.vat,'#e8a33d'],[B.nhi,'#8a8f99']].map(([v,c])=>`<span style="width:${v/base*100}%;background:${c}"></span>`).join('');
+  drawFlow([['稅後留下',keep,'--c1'],['成本費用',cost,'--cx'],['所得稅'+(B.cit?'（含營所稅）':''),Math.max(0,R.inc)+B.cit,'--c2'],['營業稅',B.vat,'--c3'],['補充保費',B.nhi,'--c4']]);
   const rows=[
     ['營業收入',I.rev],
     B.free18?['稿費免稅額',-B.free18]:null,
@@ -361,8 +388,17 @@ function render(){
   $('warn').innerHTML=warn;
   const ws=['free','small','firm','co'].map(k=>[k,all(I,k)]);
   const mx=Math.max(...ws.map(([,r])=>r.total),1);
-  $('cmp').innerHTML=ws.map(([k,r])=>`<div><div class="lab"><span>${NAMES[k]}${k===w?'（目前）':''}</span><b>${yuan(r.total)}</b></div><div class="bar"><span style="width:${Math.max(0,r.inc+r.B.cit)/mx*100}%;background:var(--red)"></span><span style="width:${r.B.vat/mx*100}%;background:#e8a33d"></span><span style="width:${r.B.nhi/mx*100}%;background:#8a8f99"></span></div></div>`).join('');
+  $('cmp').innerHTML=ws.map(([k,r])=>{const parts=[[r.B.nhi,'--c4','補充保費'],[r.B.vat,'--c3','營業稅'],[Math.max(0,r.inc+r.B.cit),'--c2','所得稅']].filter(p=>p[0]>0);
+    return `<button type="button" class="col" data-who="${k}" aria-pressed="${k===w}"><span class="plot"><em>${short(r.total)}</em>${parts.map(([v,c,l])=>`<span style="height:${v/mx*115}px;background:var(${c})" title="${l} ${yuan(v)}"></span>`).join('')}</span>${NAMES[k]}</button>`}).join('');
   renderPlans();renderCal();
+}
+
+const short=v=>v>=10000?(v/10000).toFixed(v>=1e6?0:1)+' 萬':fmt(v);
+function drawFlow(d){
+  const sum=d.reduce((a,x)=>a+x[1],0)||1,r=70,C=2*Math.PI*r,per=v=>Math.round(v/sum*1000)/10;
+  const gap=d.filter(x=>x[1]>0).length>1?2:0;let at=0;
+  const arcs=d.filter(x=>x[1]>0).map(([l,v,c])=>{const len=v/sum*C,a=`<circle cx="90" cy="90" r="${r}" fill="none" stroke="var(${c})" stroke-width="26" stroke-dasharray="${Math.max(1,len-gap)} ${C}" stroke-dashoffset="${-at}" transform="rotate(-90 90 90)"><title>${l} ${yuan(v)}</title></circle>`;at+=len;return a}).join('');
+  $('stk').innerHTML=`<svg viewBox="0 0 180 180" role="img" aria-label="每收入 100 元，稅後留下 ${per(d[0][1])} 元">${arcs}<text x="90" y="72" font-size="12">每 100 元留下</text><text x="90" y="108" font-size="34" font-weight="700">${Math.round(per(d[0][1]))}</text><text x="90" y="126" font-size="12">元</text></svg><div class="leg">${d.filter((x,i)=>i<2||x[1]>0).map(([l,v,c])=>`<div><i style="background:var(${c})"></i><span>${l}</span><b>${short(v)}・${per(v)}%</b></div>`).join('')}</div>`;
 }
 
 function renderPlans(){
@@ -409,10 +445,11 @@ function renderPlans(){
   const order={on:0,may:1,no:2},tags={on:['on','已套用'],may:['may','可能適用'],no:['','不適用']};
   L.sort((a,b)=>order[a.st]-order[b.st]);
   const top=L.filter(p=>p.v>0).sort((a,b)=>b.v-a.v).slice(0,3);
-  $('top').innerHTML=top.length?`<h3 style="margin-top:16px">最值得做的事</h3><ol style="margin:0;padding-left:1.3em">${top.map(p=>`<li><b>${esc(p.t)}</b>${p.est?'：'+esc(p.est):''}</li>`).join('')}</ol><p class="note" style="margin-top:6px"><a href="#check" onclick="document.getElementById('check').open=true">看全部減稅方案</a></p>`:'';
+  $('top').innerHTML=top.length?`<h3 style="margin-top:16px">最值得做的事</h3><div class="tops">${top.map((p,i)=>`<div class="tip"><span>${i+1}</span><div><b>${esc(p.t)}</b>${p.est?'<em>'+esc(p.est)+'</em>':''}</div></div>`).join('')}</div><p class="note" style="margin-top:6px"><a href="#check" onclick="document.getElementById('check').open=true">看全部減稅方案與說明</a></p>`:'';
   $('plans').innerHTML=L.map(p=>`<article class="plan"><header><h3>${esc(p.t)}${p.lean?'<span class="lean">Lean 證明</span>':''}</h3><span class="tag ${tags[p.st][0]}">${tags[p.st][1]}${p.est?'・'+esc(p.est):''}</span></header><p style="margin:6px 0 0">${esc(p.body)}</p><div class="law">${esc(p.law)}</div></article>`).join('');
 }
 
+let picked=0;
 function renderCal(){
   const w=state.w;
   const C={
@@ -425,18 +462,24 @@ function renderCal(){
   $('calintro').textContent=C.intro;
   const now=new Date().getMonth()+1;
   let html=[];
+  const of=m=>[...(C.m[m]||[]),...(w==='firm'||w==='co'?['每月 10 日前繳納上月代扣的扣繳稅款（有付薪資、租金時）']:[])];
   for(let i=0;i<12;i++){
-    const m=(now-1+i)%12+1,items=[...(C.m[m]||[])];
-    if(w==='firm'||w==='co')items.push('每月 10 日前繳納上月代扣的扣繳稅款（有付薪資、租金時）');
-    if(!items.length)continue;
-    html.push(`<div class="m${i===0?' now':''}"><b>${m} 月</b><ul>${items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`);
+    const m=(now-1+i)%12+1,items=of(m);
+    if(items.length)html.push(`<div class="m${i===0?' now':''}"><b>${m} 月</b><ul>${items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`);
   }
-  $('cal').innerHTML=html.slice(0,3).join('');$('calall').innerHTML=html.join('');
+  const sel=picked||now;
+  $('year').innerHTML=Array.from({length:12},(_,i)=>{const m=i+1,k=(C.m[m]||[]).length;return `<button type="button" data-m="${m}" aria-pressed="${m===sel}" aria-label="${m} 月，${k} 件事">${m}月<i>${'<s></s>'.repeat(Math.min(k,3))}</i></button>`}).join('');
+  $('cal').innerHTML=`<div class="m now"><b>${sel} 月</b><ul>${(of(sel).length?of(sel):['這個月沒有固定要做的事']).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`;
+  $('calall').innerHTML=html.join('');
   if(w==='firm'||w==='co')$('calall').insertAdjacentHTML('beforeend','<p class="note" style="margin-top:10px">營業稅沒有營業額也要按期申報，逾期 30 天內滯報金 1,200 元，第 31 天起怠報金 3,000 元<span class="lean">Lean 證明</span>。</p>');
 }
 
-$('form').addEventListener('input',render);
-$('form').addEventListener('change',render);
+const sync=()=>document.querySelectorAll('.sld').forEach(r=>r.value=$(r.dataset.for).value);
+$('form').addEventListener('input',e=>{if(e.target.classList.contains('sld'))$(e.target.dataset.for).value=e.target.value;else sync();render()});
+$('cmp').addEventListener('click',e=>{const b=e.target.closest('[data-who]');if(b)document.querySelector(`input[name=who][value=${b.dataset.who}]`).click()});
+$('year').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){picked=Number(b.dataset.m);renderCal()}});
+sync();
+/* 下拉與勾選也會觸發 input；不要再聽 change，否則離開欄位時重畫會吃掉點擊 */
 document.querySelectorAll('input[name=who]').forEach(e=>e.addEventListener('change',render));
 render();
 addEventListener('claude:export',e=>e.detail.setRows('#plans',[...document.querySelectorAll('.plan')].map(p=>({方案:p.querySelector('h3').textContent,狀態:p.querySelector('.tag').textContent,說明:p.querySelector('p').textContent,條文:p.querySelector('.law').textContent}))));
