@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小老闆稅務健檢</title>
+<meta name="claude:search" content="給台灣接案者、小規模營業人與行號的簡易稅務工具。輸入收入、費用與家庭狀況，試算營業稅、綜所稅與補充保費，比較三種營業型態，列出可用的減稅方案與條文，並產生全年報稅行事曆。白底報表風格，像一份互動的稅務健檢表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Noto+Serif+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--panel:light-dark(#f4f5f7,#171b22);--line:light-dark(#d9dce1,#2a303a);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#555c68,#a4abb7);--red:light-dark(#c1121f,#ff5a63);--blue:light-dark(#0b4f8a,#6aa9e8);--soft:light-dark(#e6eef6,#1a2633)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:Literata,"Noto Serif TC",serif;font-weight:700;line-height:1.1;margin:0 0 10px}
+h1{font-size:clamp(32px,4.6vw,48px)}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:19px;margin-top:6px}
+p{margin:0 0 12px;max-width:70ch}
+.mute{color:var(--mute)}
+.note,small{font-size:13px;color:var(--mute)}
+.alt{background:var(--panel);border-block:1px solid var(--line)}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:14px 0 0}
+nav a{flex:none;display:inline-flex;align-items:center;height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;color:var(--ink);text-decoration:none;font-weight:500}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.who input,.seg input{position:absolute;opacity:0;pointer-events:none}
+.who span{display:block;padding:10px 14px;border:1px solid var(--line);border-radius:8px;cursor:pointer;min-height:44px;background:var(--bg)}
+.who b{display:block}
+.who small{display:block}
+.who input:checked+span{border-color:var(--blue);background:var(--soft);box-shadow:inset 0 0 0 1px var(--blue)}
+input:focus-visible+span,input:focus-visible,select:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}#out{order:-1}}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px 4px;margin:0 0 14px}
+legend{font-weight:700;padding:0 6px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 13em;gap:8px;align-items:center;margin-bottom:10px}
+.f label{font-size:15px}
+.f small{display:block}
+input[type=number],select{font:inherit;font-size:16px;height:44px;width:100%;padding:0 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;margin-bottom:6px;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--blue)}
+.hide{display:none!important}
+.total{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;margin-bottom:6px}
+.big{font-family:Literata,serif;font-weight:600;font-size:clamp(36px,5vw,52px);line-height:1;color:var(--red)}
+.stack{display:flex;height:28px;border-radius:4px;overflow:hidden;background:var(--line);margin:12px 0 6px}
+.stack span{height:100%}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.cmp{display:grid;gap:12px;margin-top:10px}
+.cmp .lab{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.cmp .lab b{white-space:nowrap}
+.bar{display:flex;height:20px;border-radius:3px;overflow:hidden;background:var(--line)}
+.bar span{height:100%}
+.alert{border-left:4px solid var(--red);background:light-dark(#fbeaec,#2a1518);padding:10px 14px;border-radius:0 6px 6px 0;margin:12px 0;font-size:15px}
+.good{border-left-color:var(--blue);background:var(--soft)}
+.plans{display:grid;gap:12px}
+.plan{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--bg)}
+.plan header{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
+.plan h3{margin:0}
+.tag{font-size:13px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.tag.on{border-color:var(--blue);color:var(--blue)}
+.tag.may{border-color:var(--red);color:var(--red)}
+.law{font-size:13px;color:var(--mute);margin-top:6px}
+.lean{font-size:12px;padding:1px 7px;border-radius:99px;background:var(--ink);color:var(--bg);margin-left:6px;white-space:nowrap}
+.cal{display:grid;gap:0}
+.cal .m{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.cal .m b{font-family:Literata,serif;font-size:20px}
+.cal .now{background:var(--soft);margin-inline:-10px;padding-inline:10px;border-radius:6px}
+.cal ul{margin:0;padding-left:1.1em}
+.cal li{margin-bottom:4px}
+details{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-top:14px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+button{font:inherit;height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+a{color:var(--blue)}
+@media(max-width:600px){table{font-size:13px}.f{grid-template-columns:minmax(0,1fr) 10.5em}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<h1>小老闆稅務健檢</h1>
+<p class="mute">給接案者、小規模營業人、行號：先選你的身分，填收入和家庭狀況，就能試算稅負、找出能用的減稅方案，並看全年要報什麼。數字依現行條文粗估，申報前請以國稅局核定與記帳士意見為準。</p>
+<div class="who" role="radiogroup" aria-label="營業身分">
+<label><input type="radio" name="who" id="w1" value="free" checked><span><b>接案／自由工作者</b><small>未辦營業登記</small></span></label>
+<label><input type="radio" name="who" id="w2" value="small"><span><b>小規模營業人</b><small>免用發票，查定 1%</small></span></label>
+<label><input type="radio" name="who" id="w3" value="firm"><span><b>行號</b><small>獨資合夥，開發票 5%</small></span></label>
+</div>
+<nav class="scroll" aria-label="功能">
+<a href="#calc">稅負試算</a><a href="#check">減稅方案健檢</a><a href="#calendar">報稅行事曆</a>
+</nav>
+</div>
+</header>
+
+<main>
+<section class="band alt" id="calc">
+<div class="wrap layout">
+<form id="form" onsubmit="return false">
+<div class="f"><label for="yr">所得年度</label><select id="yr"><option value="115">115 年度（2027 年 5 月申報）</option><option value="114">114 年度（2026 年 5 月已申報）</option></select></div>
+<fieldset>
+<legend>收入與費用（全年）</legend>
+<div class="f"><label for="rev">營業收入（未稅）</label><input type="number" id="rev" value="1200000" min="0" step="10000" inputmode="numeric"></div>
+<div class="f"><label for="exp">有憑證的成本費用<small>房租、器材、材料、交通、外包等</small></label><input type="number" id="exp" value="300000" min="0" step="10000" inputmode="numeric"></div>
+<div class="f bz"><label for="pur">其中有載營業稅額的發票（未稅）</label><input type="number" id="pur" value="200000" min="0" step="10000" inputmode="numeric"></div>
+<div class="f fr"><label for="kind">收入類別</label><select id="kind"><option value="9a">執行業務報酬（9A）</option><option value="9b">稿費、版稅、講演（9B）</option><option value="50">兼職薪資（50）</option></select></div>
+<div class="f fr fa"><label for="rate">執行業務費用率<small>依財政部當年度公告的業別標準</small></label><input type="number" id="rate" value="30" min="0" max="100" step="1" inputmode="numeric"></div>
+<div class="f fr fa"><label for="meth">費用計算方式</label><select id="meth"><option value="std">按費用率</option><option value="act">按帳簿憑證核實</option></select></div>
+<label class="chk fr"><input type="checkbox" id="big" checked> 多數單筆收款在 20,010 元以上（客戶會先扣 10%）</label>
+<div class="f fr"><label for="nhi">你的健保身分</label><select id="nhi"><option value="gen">一般（扣 2.11% 補充保費）</option><option value="union">在職業工會投保（免扣）</option></select></div>
+<div class="f sm"><label for="np">核定純益率（%）<small>國稅局依同業利潤標準核定</small></label><input type="number" id="np" value="10" min="0" max="100" step="1" inputmode="numeric"></div>
+<div class="f sm"><label for="ind">業別起徵點</label><select id="ind"><option value="40000">服務、設計、修理等：月 4 萬</option><option value="80000">買賣、製造、飲食等：月 8 萬</option></select></div>
+<div class="f fm"><label for="fm">行號所得計算</label><select id="fm"><option value="act">收入減費用核實</option><option value="pct">按純益率</option></select></div>
+<div class="f fm fp"><label for="fp">純益率（%）</label><input type="number" id="fp" value="8" min="0" max="100" step="1" inputmode="numeric"></div>
+</fieldset>
+<fieldset>
+<legend>家庭</legend>
+<label class="chk"><input type="checkbox" id="mar"> 有配偶，合併申報</label>
+<div class="f ms"><label for="ssal">配偶薪資</label><input type="number" id="ssal" value="0" min="0" step="10000" inputmode="numeric"></div>
+<div class="f"><label for="sal">本人其他薪資</label><input type="number" id="sal" value="0" min="0" step="10000" inputmode="numeric"></div>
+<div class="f"><label for="dep">受扶養親屬人數</label><input type="number" id="dep" value="0" min="0" step="1" inputmode="numeric"></div>
+<div class="f"><label for="rent">自住租屋的全年租金</label><input type="number" id="rent" value="144000" min="0" step="1000" inputmode="numeric"></div>
+</fieldset>
+<details>
+<summary>更多扣除與所得（選填）</summary>
+<div style="margin-top:10px">
+<div class="f"><label for="dep70">其中 70 歲以上的直系尊親屬</label><input type="number" id="dep70" value="0" min="0" step="1" inputmode="numeric"></div>
+<div class="f"><label for="kid">6 歲以下子女</label><input type="number" id="kid" value="0" min="0" step="1" inputmode="numeric"></div>
+<div class="f"><label for="col">就讀大專的子女</label><input type="number" id="col" value="0" min="0" step="1" inputmode="numeric"></div>
+<div class="f"><label for="care">需長期照顧的家人</label><input type="number" id="care" value="0" min="0" step="1" inputmode="numeric"></div>
+<div class="f"><label for="dis">領有身心障礙證明的家人</label><input type="number" id="dis" value="0" min="0" step="1" inputmode="numeric"></div>
+<div class="f"><label for="int">存款利息與上市股票股利</label><input type="number" id="int" value="0" min="0" step="1000" inputmode="numeric"></div>
+<div class="f"><label for="item">列舉扣除合計<small>保險費、醫藥費、捐贈、房貸利息等</small></label><input type="number" id="item" value="0" min="0" step="1000" inputmode="numeric"></div>
+<label class="chk"><input type="checkbox" id="own"> 本人、配偶或受扶養直系親屬在國內有房屋</label>
+</div>
+</details>
+</form>
+
+<div id="out">
+<h2>試算結果</h2>
+<div class="total"><span class="big" id="tot"></span><span class="mute" id="totl"></span></div>
+<div class="stack" id="stk"></div>
+<div class="key"><span><i style="background:var(--blue)"></i>稅後可用</span><span><i style="background:var(--red)"></i>綜所稅</span><span><i style="background:#e8a33d"></i>營業稅</span><span><i style="background:#8a8f99"></i>補充保費</span></div>
+<div id="warn"></div>
+<div id="top"></div>
+<details><summary>計算明細</summary><table id="det" style="margin-top:8px"></table></details>
+<h3 style="margin-top:22px">同樣的收入，換個身分會怎樣</h3>
+<p class="note">行號的 5% 營業稅通常向客戶加收；若你的價格無法加稅，它就是你的成本。下表把它算進去，讓你看最壞情況。</p>
+<div class="cmp" id="cmp"></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="check">
+<div class="wrap">
+<h2>減稅方案健檢</h2>
+<p class="mute">依你上面填的資料逐項判斷。「已套用」已算進試算；「可能適用」是值得做或值得問記帳士的事；估計節稅以你目前的邊際稅率 <b id="mr"></b> 粗算。</p>
+<div class="plans" id="plans"></div>
+</div>
+</section>
+
+<section class="band alt" id="calendar">
+<div class="wrap">
+<h2>報稅行事曆</h2>
+<p class="mute" id="calintro"></p>
+<div class="cal" id="cal"></div>
+<p class="note" style="margin-top:14px">遇假日順延，以財政部公告為準。行號按時申報的核課期間是 5 年，逾期或故意逃漏是 7 年<span class="lean">Lean 證明</span>；帳簿憑證至少保存 5 年。</p>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>這個工具能信到哪裡</h2>
+<ul class="mute">
+<li>條文依 <a href="https://github.com/madeyexz/taiwan-law-lean">taiwan-law-lean</a> 2026 年 12 月 4 日的法規快照（所得稅法第 4、14、15、17、71、89 條，營業稅法第 13、23、25、35、40 條，各類所得扣繳率標準）。標「Lean 證明」的規則已由該專案寫成 Lean 定理，只保證「照這樣讀條文結果如此」。</li>
+<li>年度金額：115 年度免稅額 101,000、標準扣除額 136,000、薪資特別扣除額 227,000、級距 61／138／277／519 萬元，與開源工具<a href="https://kevinchao1202.github.io/">實拿</a>、<a href="https://github.com/jamesjkl50710/tax115">tax115</a> 整理的財政部公告一致；基本生活費 220,000 元取自實拿。114 年度級距與 taiwan-law-lean 一致。</li>
+<li>沒有算：最低稅負（基本稅額）、財產交易所得、股利 8.5% 抵減、行號負責人的健保費、執行業務者的勞健保。</li>
+<li>這是準備報稅與問問題的工具，不是報稅依據。實際稅額以國稅局核定為準。條文可在<a href="https://law.moj.gov.tw/">全國法規資料庫</a>查證。</li>
+</ul>
+</div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const n=id=>Math.max(0,Number($(id).value)||0);
+const fmt=x=>Math.round(x).toLocaleString('zh-TW');
+const yuan=x=>fmt(x)+' 元';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const YR={
+  115:{ex:101000,std:136000,ps:227000,liv:220000,br:[[610000,.05,0],[1380000,.12,42700],[2770000,.20,153100],[5190000,.30,430100],[Infinity,.40,949100]]},
+  114:{ex:97000,std:131000,ps:218000,liv:213000,br:[[590000,.05,0],[1330000,.12,41300],[2660000,.20,147700],[4980000,.30,413700],[Infinity,.40,911700]]}};
+let BR=YR[115].br;
+const prog=x=>{x=Math.max(0,x);for(const [c,r,d] of BR)if(x<=c)return x*r-d;return 0};
+const rateOf=x=>{x=Math.max(0,x);for(const [c,r] of BR)if(x<=c)return r;return .4};
+const who=()=>document.querySelector('input[name=who]:checked').value;
+const NAMES={free:'接案／自由工作者',small:'小規模營業人',firm:'行號'};
+
+function inputs(){
+  return {rev:n('rev'),exp:n('exp'),pur:Math.min(n('pur'),n('exp')),kind:$('kind').value,rate:n('rate')/100,meth:$('meth').value,big:$('big').checked,
+    np:n('np')/100,ind:Number($('ind').value),fm:$('fm').value,fp:n('fp')/100,
+    mar:$('mar').checked,sal:n('sal'),ssal:$('mar').checked?n('ssal'):0,int:n('int'),dep:n('dep'),dep70:n('dep70'),kid:n('kid'),col:n('col'),care:n('care'),dis:n('dis'),rent:n('rent'),own:$('own').checked,item:n('item'),
+    nhiEx:$('nhi').value==='union',...(()=>{const y=YR[$('yr').value];BR=y.br;return y})()};
+}
+
+/* business part: returns income components and VAT/NHI */
+function biz(I,w){
+  const r={w,vat:0,vatNote:'',nhi:0,wh:0,bi:0,salary:0,label:''};
+  if(w==='free'){
+    if(I.kind==='50'){r.salary=I.rev;r.label='兼職薪資';}
+    else if(I.kind==='9b'){r.free18=Math.min(I.rev,180000);r.bi=Math.max(0,I.rev-180000)*0.7;r.label='稿費所得（前 18 萬免稅，其餘減 30% 費用）';}
+    else{const s=I.rev*(1-I.rate),a=Math.max(0,I.rev-I.exp);r.biStd=s;r.biAct=a;r.bi=I.meth==='act'?a:s;r.label='執行業務所得（'+(I.meth==='act'?'核實':'費用率 '+Math.round(I.rate*100)+'%')+'）';}
+    if(I.big&&I.kind!=='50'){r.nhi=I.nhiEx?0:I.rev*0.0211;r.wh=I.rev*0.10;}
+  }else if(w==='small'){
+    const under=I.rev/12<I.ind;
+    const q=I.rev*0.01,cut=under?0:I.pur*0.05*0.10;
+    r.vat=under?0:Math.max(0,q-cut);r.cut=cut;r.under=under;
+    r.vatNote=under?'月銷售額未達起徵點，免徵':'查定銷售額 1%，已扣進項稅額 10%：'+yuan(cut);
+    r.bi=I.rev*I.np;r.label='營利所得（查定銷售額 × 純益率 '+Math.round(I.np*100)+'%）';
+  }else{
+    r.vat=Math.max(0,(I.rev-I.pur)*0.05);r.vatNote='（銷售額 − 進項）× 5%';
+    r.bi=I.fm==='pct'?I.rev*I.fp:Math.max(0,I.rev-I.exp);r.label='營利所得（'+(I.fm==='pct'?'純益率 '+Math.round(I.fp*100)+'%':'收入減費用')+'）';
+  }
+  return r;
+}
+
+/* personal income tax */
+function pit(I,B,opt={}){
+  const people=1+(I.mar?1:0)+Math.max(I.dep,I.dep70);
+  const ex=I.ex*people+0.5*I.ex*I.dep70;
+  const std=I.mar?I.std*2:I.std;
+  const ded=Math.max(std,I.item),useItem=I.item>std;
+  const selfSal=I.sal+B.salary;
+  const salD=Math.min(selfSal,I.ps)+Math.min(I.ssal,I.ps);
+  const sav=Math.min(I.int,270000),dis=I.ps*I.dis,edu=25000*I.col;
+  const kids=I.kid>0?150000+225000*(I.kid-1):0;
+  let care=180000*I.care,rentD=I.own?0:Math.min(I.rent,180000);
+  const gross=B.bi+selfSal+I.ssal+I.int;
+  const calc=(care,rentD)=>{
+    const cmp=ex+ded+sav+dis+edu+kids+care+rentD;
+    const blg=Math.max(0,I.liv*people-cmp);
+    const net=Math.max(0,gross-cmp-salD-blg);
+    return {net,blg,tax:prog(net)};
+  };
+  let c=calc(care,rentD),lost=0;
+  if(rateOf(c.net)>=0.2&&(care+rentD)>0){lost=care+rentD;care=0;rentD=0;c=calc(0,0);}
+  const out={gross,ex,ded,useItem,std,salD,sav,dis,edu,kids,care,rentD,lost,blg:c.blg,net:c.net,tax:c.tax,rate:rateOf(c.net),people};
+  if(opt.noSplit||!I.mar||I.ssal<=0)return out;
+  /* 薪資分開計稅：配偶薪資單獨計稅，只減配偶免稅額與薪資扣除 */
+  const sp=prog(Math.max(0,I.ssal-I.ex-Math.min(I.ssal,I.ps)));
+  /* 其餘所得合併計稅，保留夫妻的標準扣除額 */
+  const people2=people-1,ex2=I.ex*people2+0.5*I.ex*I.dep70;
+  const care0=180000*I.care,rent0=I.own?0:Math.min(I.rent,180000);
+  const c2=(cr,rd)=>{const cmp2=ex2+ded+sav+dis+edu+kids+cr+rd;const blg2=Math.max(0,I.liv*people2-cmp2);return Math.max(0,(B.bi+selfSal+I.int)-cmp2-Math.min(selfSal,I.ps)-blg2)};
+  let net2=c2(care0,rent0);out.splitLost=0;
+  if(rateOf(net2)>=0.2&&care0+rent0>0){out.splitLost=care0+rent0;net2=c2(0,0);}
+  out.split=sp+prog(net2);
+  return out;
+}
+
+function all(I,w){
+  const B=biz(I,w),P=pit(I,B);
+  const best=P.split!==undefined?Math.min(P.tax,P.split):P.tax;
+  return {B,P,inc:best,total:best+B.vat+B.nhi};
+}
+
+let state;
+function render(){
+  const I=inputs(),w=who();
+  document.querySelectorAll('.fr').forEach(e=>e.classList.toggle('hide',w!=='free'));
+  document.querySelectorAll('.fa').forEach(e=>e.classList.toggle('hide',w!=='free'||I.kind!=='9a'));
+  document.querySelectorAll('.sm').forEach(e=>e.classList.toggle('hide',w!=='small'));
+  document.querySelectorAll('.fm').forEach(e=>e.classList.toggle('hide',w!=='firm'));
+  document.querySelectorAll('.fp').forEach(e=>e.classList.toggle('hide',w!=='firm'||I.fm!=='pct'));
+  document.querySelectorAll('.bz').forEach(e=>e.classList.toggle('hide',w==='free'));
+  document.querySelectorAll('.ms').forEach(e=>e.classList.toggle('hide',!I.mar));
+  const R=all(I,w),{B,P}=R;state={I,w,R};
+  const income=I.rev+I.sal+I.ssal+I.int;
+  $('tot').textContent=yuan(R.total);
+  $('totl').textContent='全年稅費合計，約占收入 '+(income>0?(R.total/income*100).toFixed(1):'0')+'%';
+  const keep=Math.max(0,income-I.exp-R.total),base=Math.max(1,keep+R.total);
+  $('stk').innerHTML=[[keep,'var(--blue)'],[R.inc,'var(--red)'],[B.vat,'#e8a33d'],[B.nhi,'#8a8f99']].map(([v,c])=>`<span style="width:${v/base*100}%;background:${c}"></span>`).join('');
+  const rows=[
+    ['營業收入',I.rev],
+    B.free18?['稿費免稅額',-B.free18]:null,
+    B.salary?null:[B.label,B.bi],
+    B.salary?['兼職薪資收入',B.salary]:null,
+    I.sal?['本人其他薪資',I.sal]:null, I.ssal?['配偶薪資',I.ssal]:null, I.int?['利息與股利',I.int]:null,
+    ['綜合所得總額',P.gross,1],
+    ['免稅額（'+P.people+' 人）',-P.ex],
+    [P.useItem?'列舉扣除額':'標準扣除額',-P.ded],
+    P.salD?['薪資所得特別扣除',-P.salD]:null,
+    P.sav?['儲蓄投資特別扣除',-P.sav]:null,
+    P.kids?['幼兒學前特別扣除',-P.kids]:null,
+    P.edu?['教育學費特別扣除',-P.edu]:null,
+    P.dis?['身心障礙特別扣除',-P.dis]:null,
+    P.care?['長期照顧特別扣除',-P.care]:null,
+    P.rentD?['房屋租金支出特別扣除',-P.rentD]:null,
+    P.blg?['基本生活費差額',-P.blg]:null,
+    ['綜合所得淨額',P.net,1],
+    ['綜所稅（適用 '+Math.round(P.rate*100)+'% 級距）',P.tax,1],
+    P.split!==undefined?['配偶薪資分開計稅後',P.split,1]:null,
+    ['營業稅'+(B.vatNote?'：'+B.vatNote:'')+(w==='firm'?'（向客戶加收時不是你的成本）':''),B.vat],
+    B.nhi?['二代健保補充保費 2.11%',B.nhi]:null,
+    B.wh?['已被預扣的 10% 所得稅（5 月多退少補）',B.wh]:null
+  ].filter(Boolean);
+  $('det').innerHTML='<tbody>'+rows.map(([k,v,s])=>`<tr><td>${s?'<b>'+esc(k)+'</b>':esc(k)}</td><td class="n">${s?'<b>'+fmt(v)+'</b>':fmt(v)}</td></tr>`).join('')+'</tbody>';
+  let warn='';
+  const useSplit=P.split!==undefined&&P.split<P.tax;
+  if(w==='small'&&I.rev/12>=200000)warn+=`<div class="alert">平均月銷售額已達 20 萬元（財政部目前的標準），國稅局可能核定你改用統一發票，變成按 5% 申報的營業人。</div>`;
+  if(useSplit?P.splitLost:P.lost)warn+=`<div class="alert">綜合所得淨額落在 20% 級距，長照與房租扣除共 ${yuan(useSplit?P.splitLost:P.lost)} 全部不能扣。多賺 1 元就可能失去整筆扣除額，稅反而增加更多<span class="lean">Lean 證明</span>。</div>`;
+  if(B.under)warn+=`<div class="alert good">平均月銷售額未達起徵點，免徵營業稅，但仍要辦稅籍登記並依規定記帳。</div>`;
+  if(P.split!==undefined&&P.split<P.tax-1)warn+=`<div class="alert good">配偶薪資分開計稅可少繳 ${yuan(P.tax-P.split)}，申報時選這種方式。</div>`;
+  $('warn').innerHTML=warn;
+  const ws=['free','small','firm'].map(k=>[k,all(I,k)]);
+  const mx=Math.max(...ws.map(([,r])=>r.total),1);
+  $('cmp').innerHTML=ws.map(([k,r])=>`<div><div class="lab"><span>${NAMES[k]}${k===w?'（目前）':''}</span><b>${yuan(r.total)}</b></div><div class="bar"><span style="width:${r.inc/mx*100}%;background:var(--red)"></span><span style="width:${r.B.vat/mx*100}%;background:#e8a33d"></span><span style="width:${r.B.nhi/mx*100}%;background:#8a8f99"></span></div></div>`).join('');
+  renderPlans();renderCal();
+}
+
+function renderPlans(){
+  const {I,w,R}=state,{B,P}=R,mr=P.rate;
+  $('mr').textContent=Math.round(mr*100)+'%';
+  const save=x=>'約省 '+yuan(x*mr);
+  const L=[];
+  const add=(st,t,body,law,est,lean,v=0)=>L.push({st,t,body,law,est,lean,v});
+  if(w==='free'){
+    if(I.kind==='9b')add('on','稿費、版稅、講演鐘點費前 18 萬元免稅','全年合計 18 萬元以內免稅，超過部分再減 30% 費用。接演講、寫稿的收入記得請對方開成稿費類別。','所得稅法第 4 條第 1 項第 23 款','約省 '+yuan(Math.min(I.rev,180000)*mr));
+    if(I.kind==='9a'){const d=(B.biStd||0)-(B.biAct||0);
+      add(d>0&&I.meth!=='act'?'may':'on','費用率與核實減除，選較有利的',`按費用率算所得 ${yuan(B.biStd)}，按帳簿憑證核實算 ${yuan(B.biAct)}。${d>0?'你的實際費用比費用率高，改用核實可以少報所得。':'目前費用率較有利。'}核實要設日記帳、保存憑證 5 年。`,'所得稅法第 14 條第 1 項第二類',d>0?save(d):'',false,d>0&&I.meth!=='act'?d*mr:0);}
+    add('may','評估要不要辦營業登記','月營業額未達起徵點（服務業約 4 萬、買賣業約 8 萬）通常不用登記營業稅；經常性接案、客戶要發票或要報進項時再評估。上面的比較表可以看三種身分的差異。','加值型及非加值型營業稅法第 13、23 條','');
+    if(I.big&&I.kind!=='50')add('may','被預扣的 10% 是預繳，5 月記得申報退稅','單次給付 20,010 元起，客戶先扣 10%；全年真正的稅常常比這少，5 月申報才會退回。補充保費不會退；在職業工會投保的人，執行業務收入免扣補充保費。不要為了避開門檻拆單。','各類所得扣繳率標準第 2 條；全民健康保險扣取及繳納補充保險費辦法',B.wh>R.inc?'可退約 '+yuan(B.wh-R.inc):'',false,Math.max(0,B.wh-R.inc));
+  }
+  if(w==='small'){
+    add(B.cut>0?'on':'may','進項發票可抵 10% 營業稅',`買營業用的東西取得有營業稅額的發票並申報，國稅局按進項稅額 10% 在查定稅額內扣減，用不完次期繼續扣。目前可扣 ${yuan(B.cut||0)}。`,'加值型及非加值型營業稅法第 25 條',B.cut?'省 '+yuan(B.cut):'',false,B.cut?0:1);
+    add('on','小規模營業人不用自己結算申報營利所得','國稅局核定營利事業所得額後直接併入你的綜所稅。核定的純益率影響很大，收到核定通知要檢查。','所得稅法第 71 條第 2 項','');
+  }
+  if(w==='firm'){
+    add('may','進項發票全部要拿、要報','行號的營業稅是銷項減進項，每一張營業用發票都能直接抵 5%。打統編、索取發票是最直接的節稅。','加值型及非加值型營業稅法第 35 條','每 10 萬元進項省 5,000 元',false,5000);
+    add('may','費用憑證齊全，所得按核實計算','行號的營利所得併入你的綜所稅。收入減費用核實計算時，每多一張合法憑證，就少一筆所得。也可問記帳士是否適用書面審核的純益率。','所得稅法第 71 條第 2 項、第 14 條第 1 項第一類','');
+  }
+  add(P.useItem?'on':(I.item>0?'may':'may'),'列舉扣除與標準扣除選較大的',`標準扣除 ${yuan(P.std)}。保險費每人 2.4 萬、醫藥生育費、捐贈（綜合所得總額 20% 內）、自用住宅房貸利息每戶 30 萬，加總超過才改列舉。`,'所得稅法第 17 條第 1 項第 2 款','');
+  if(I.rent>0)add(I.own?'no':(P.rentD?'on':'may'),'房屋租金支出特別扣除，每戶 18 萬元',I.own?'家中有人在國內有房屋，不能扣。':(P.rentD?'已套用。要有租約和付款紀錄，租屋不能供營業或執行業務使用。':'因適用稅率達 20%，這次不能扣。'),'所得稅法第 17 條第 1 項第 2 款第 3 目之 8',P.rentD?save(P.rentD):'',P.lost>0);
+  else add('may','房屋租金支出特別扣除，每戶 18 萬元','自己租屋自住、家中沒有房屋的話，填上全年租金就能試算。','所得稅法第 17 條第 1 項第 2 款第 3 目之 8','最多 '+save(180000),false,P.rate<0.2?180000*mr:0);
+  add(I.kid?'on':'no','幼兒學前特別扣除','6 歲以下子女，第一名每年 15 萬元，第二名起每人 22.5 萬元。','所得稅法第 17 條第 1 項第 2 款第 3 目之 6',I.kid?save(P.kids):'');
+  add(I.care?(P.care?'on':'may'):'no','長期照顧特別扣除，每人 18 萬元','家人符合衛福部公告須長期照顧的身心失能者就能扣；適用稅率達 20% 時不能扣。','所得稅法第 17 條第 1 項第 2 款第 3 目之 7',P.care?save(P.care):'',P.lost>0);
+  add(I.dep70?'on':'may','扶養 70 歲以上父母，免稅額多 50%','扶養年滿 60 歲（或無謀生能力）的直系尊親屬可以報免稅額；70 歲以上再加 50%。兄弟姊妹之間可以協調由稅率最高的人來報。','所得稅法第 17 條第 1 項第 1 款',I.dep70?save(I.ex*1.5*I.dep70):'');
+  add(I.int?'on':'no','儲蓄投資特別扣除 27 萬元','存款利息與上市櫃股票股利，合計 27 萬元內可以扣。','所得稅法第 17 條第 1 項第 2 款第 3 目之 3',I.int?save(P.sav):'');
+  if(I.col)add('on','大專子女教育學費，每人 2.5 萬元','已接受政府補助的部分不能扣。','所得稅法第 17 條第 1 項第 2 款第 3 目之 5',save(P.edu));
+  if(I.dis)add('on','身心障礙特別扣除','領有身心障礙手冊或證明，每人可扣。','所得稅法第 17 條第 1 項第 2 款第 3 目之 4',save(P.dis));
+  if(I.mar&&I.ssal>0)add(P.split<P.tax?'on':'no','夫妻薪資分開計稅','可以選各類所得合併、薪資分開、各類所得分開三種方式，系統會比較。試算顯示'+(P.split<P.tax?'薪資分開計稅較省 '+yuan(P.tax-P.split)+'。':'合併計稅不輸分開。'),'所得稅法第 15 條','',false,P.split<P.tax?P.tax-P.split:0);
+  if(P.blg)add('on','基本生活費差額自動扣除','免稅額與各項扣除加起來不到基本生活費總額時，差額可以再扣。另外新增扣除額時可能被這個差額抵銷，看起來節不到稅。','納稅者權利保護法第 4 條；所得稅法第 17 條',save(P.blg),true);
+  add('may','捐贈運動員專戶可全數列舉','透過運動部專戶捐贈、未指定運動員的部分視為對政府捐贈，全數列舉扣除，不受 20% 限制。','運動產業發展條例第 26 條之 1','');
+  const order={on:0,may:1,no:2},tags={on:['on','已套用'],may:['may','可能適用'],no:['','不適用']};
+  L.sort((a,b)=>order[a.st]-order[b.st]);
+  const top=L.filter(p=>p.v>0).sort((a,b)=>b.v-a.v).slice(0,3);
+  $('top').innerHTML=top.length?`<h3 style="margin-top:16px">最值得做的事</h3><ol style="margin:0;padding-left:1.3em">${top.map(p=>`<li><b>${esc(p.t)}</b>${p.est?'：'+esc(p.est):''}</li>`).join('')}</ol><p class="note" style="margin-top:6px"><a href="#check">看全部減稅方案</a></p>`:'';
+  $('plans').innerHTML=L.map(p=>`<article class="plan"><header><h3>${esc(p.t)}${p.lean?'<span class="lean">Lean 證明</span>':''}</h3><span class="tag ${tags[p.st][0]}">${tags[p.st][1]}${p.est?'・'+esc(p.est):''}</span></header><p style="margin:6px 0 0">${esc(p.body)}</p><div class="law">${esc(p.law)}</div></article>`).join('');
+}
+
+function renderCal(){
+  const w=state.w;
+  const C={
+    free:{intro:'接案者沒有營業稅要報，重點在 1 月收齊憑單、5 月申報綜所稅。',m:{1:['向付款單位確認扣繳憑單、免扣繳憑單（對方應在 2 月 10 日前寄出）'],2:['核對憑單金額與自己的收入紀錄是否一致'],5:['5 月 1 日至 31 日申報綜所稅，被預扣的 10% 多退少補','比較列舉、標準扣除與夫妻分開計稅'],12:['年底前整理全年收據；考慮核實減除的話，日記帳要補齊']}},
+    small:{intro:'小規模營業人的營業稅由國稅局每三個月發單，自己不用申報銷售額；進項發票要依規定申報才能抵 10%。',m:{1:['國稅局寄發上一季營業稅繳款書，依期限繳納','依國稅局規定期限申報進項憑證'],4:['繳納第一季營業稅繳款書','申報進項憑證'],5:['申報個人綜所稅，國稅局核定的營利所得會直接併入'],7:['繳納第二季營業稅繳款書','申報進項憑證'],10:['繳納第三季營業稅繳款書','申報進項憑證'],12:['檢查營業額是否接近使用統一發票的門檻']}},
+    firm:{intro:'行號每兩個月要申報營業稅，沒有營業額也要報；5 月行號要辦結算申報，但不用繳營所稅，盈餘併入你的綜所稅。',m:{1:['15 日前申報 11–12 月營業稅','1 月底前申報上年度扣繳憑單與免扣繳憑單，2 月 10 日前寄給員工、房東等'],3:['15 日前申報 1–2 月營業稅'],5:['15 日前申報 3–4 月營業稅','5 月 1 日至 31 日辦理行號結算申報（不繳營所稅）','同時申報個人綜所稅，行號盈餘列營利所得'],7:['15 日前申報 5–6 月營業稅'],9:['15 日前申報 7–8 月營業稅'],11:['15 日前申報 9–10 月營業稅'],12:['年底前確認進項發票都已取得']}}
+  }[w];
+  $('calintro').textContent=C.intro;
+  const now=new Date().getMonth()+1;
+  let html='';
+  for(let i=0;i<12;i++){
+    const m=(now-1+i)%12+1,items=[...(C.m[m]||[])];
+    if(w==='firm')items.push('每月 10 日前繳納上月代扣的扣繳稅款（有付薪資、租金時）');
+    if(!items.length)continue;
+    html+=`<div class="m${i===0?' now':''}"><b>${m} 月</b><ul>${items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`;
+  }
+  $('cal').innerHTML=html;
+  if(w==='firm')$('cal').insertAdjacentHTML('beforeend','<p class="note" style="margin-top:10px">營業稅沒有營業額也要按期申報，逾期 30 天內滯報金 1,200 元，第 31 天起怠報金 3,000 元<span class="lean">Lean 證明</span>。</p>');
+}
+
+/* tabs via hash */
+const secs=['calc','check','calendar'];
+function route(){
+  const h=location.hash.slice(1);
+  document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+(secs.includes(h)?h:'calc')?'page':'false'));
+}
+addEventListener('hashchange',route);route();
+$('form').addEventListener('input',render);
+$('form').addEventListener('change',render);
+document.querySelectorAll('input[name=who]').forEach(e=>e.addEventListener('change',render));
+render();
+addEventListener('claude:export',e=>e.detail.setRows('#plans',[...document.querySelectorAll('.plan')].map(p=>({方案:p.querySelector('h3').textContent,狀態:p.querySelector('.tag').textContent,說明:p.querySelector('p').textContent,條文:p.querySelector('.law').textContent}))));
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
