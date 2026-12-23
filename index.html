@@ -348,7 +348,7 @@ function render(){
   $('outh').textContent=$('yr').value+' 年度大概繳多少';
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
   $('rulewarn').innerHTML=V.status==='draft'?'<div class="alert"><b>這個年度的數字還沒核對完</b>，結果僅供預覽。</div>':'';
-  $('src').innerHTML='<tbody>'+[...V.sources,...RULES.commonSources].map(id=>RULES.sources[id]).map(x=>`<tr><td>${esc(x.title)}</td><td><a href="${esc(x.url)}">查證</a></td></tr>`).join('')+`<tr><td>規則檔更新日</td><td>${esc(RULES.updated)}</td></tr></tbody>`;
+  $('src').innerHTML='<tbody>'+[...V.sources,...RULES.commonSources].map(id=>RULES.sources[id]).map(x=>`<tr><td>${esc(x.title)}</td><td><a href="${esc(x.url)}">查證</a></td></tr>`).join('')+`<tr><td>工具版本</td><td>v1.1</td></tr><tr><td>規則檔更新日</td><td>${esc(RULES.updated)}</td></tr></tbody>`;
   document.querySelectorAll('.ms').forEach(e=>e.classList.toggle('hide',!I.mar));
   const R=all(I,w),{B,P}=R;state={I,w,R};
   const cost=I.exp*B.s,income=B.mine+cost+I.sal+I.ssal+I.int;
