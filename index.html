@@ -104,6 +104,12 @@ a{color:var(--blue)}
 .year button{height:56px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px}
 .year button[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
 .year i{display:flex;gap:3px;height:8px}.year i s{width:8px;height:8px;border-radius:50%;background:var(--blue);display:block}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#pages{padding:12px max(5vw,16px);border-top:1px solid var(--line)}
+.gitem{margin-top:12px}.gitem summary{font-size:17px}.gitem ol{margin:8px 0 0;padding-left:1.4em}
+.gitem .save{display:block;font-weight:400;color:var(--blue);font-size:15px}
+.gitem .warnline{display:block;font-weight:400;color:var(--mute);font-size:13px}
 </style>
 </head>
 <body>
@@ -123,6 +129,7 @@ a{color:var(--blue)}
 </header>
 
 <main>
+<div id="pages"><div class="wrap tabs" role="tablist" aria-label="頁面"><button type="button" role="tab" data-page="trial" aria-selected="true">試算</button><button type="button" role="tab" data-page="guide" aria-selected="false">節稅指南與操作</button></div></div>
 <section class="band alt" id="calc">
 <div class="wrap layout">
 <form id="form" onsubmit="return false">
@@ -194,6 +201,15 @@ a{color:var(--blue)}
 <div class="cal" id="cal"></div>
 <details><summary>看全年</summary><div class="cal" id="calall"></div></details>
 <p class="note" style="margin-top:14px">遇假日順延，以財政部公告為準。帳簿憑證至少保存 5 年。</p>
+</div>
+</section>
+
+<section class="band" id="guide" hidden>
+<div class="wrap">
+<h2>節稅指南與操作</h2>
+<p class="mute">選你的身分，點任一建議看操作步驟。一般原則，未經會計師審閱；金額較大的調整先問記帳士。</p>
+<div class="tabs" id="gtabs" role="tablist" aria-label="指南身分"></div>
+<div id="gbody"></div>
 </div>
 </section>
 
@@ -348,7 +364,7 @@ function render(){
   $('outh').textContent=$('yr').value+' 年度大概繳多少';
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
   $('rulewarn').innerHTML=V.status==='draft'?'<div class="alert"><b>這個年度的數字還沒核對完</b>，結果僅供預覽。</div>':'';
-  $('src').innerHTML='<tbody>'+[...V.sources,...RULES.commonSources].map(id=>RULES.sources[id]).map(x=>`<tr><td>${esc(x.title)}</td><td><a href="${esc(x.url)}">查證</a></td></tr>`).join('')+`<tr><td>工具版本</td><td>v1.2</td></tr><tr><td>規則檔更新日</td><td>${esc(RULES.updated)}</td></tr></tbody>`;
+  $('src').innerHTML='<tbody>'+[...V.sources,...RULES.commonSources].map(id=>RULES.sources[id]).map(x=>`<tr><td>${esc(x.title)}</td><td><a href="${esc(x.url)}">查證</a></td></tr>`).join('')+`<tr><td>工具版本</td><td>v1.3</td></tr><tr><td>規則檔更新日</td><td>${esc(RULES.updated)}</td></tr></tbody>`;
   document.querySelectorAll('.ms').forEach(e=>e.classList.toggle('hide',!I.mar));
   const R=all(I,w),{B,P}=R;state={I,w,R};
   const cost=I.exp*B.s,income=B.mine+cost+I.sal+I.ssal+I.int;
@@ -482,11 +498,30 @@ function renderCal(){
   if(w==='firm'||w==='co')$('calall').insertAdjacentHTML('beforeend',`<p class="note" style="margin-top:10px">營業稅沒有營業額也要按期申報，逾期 30 天內滯報金 ${fmt(V.lateFee)} 元，第 31 天起怠報金 ${fmt(V.lateFeeSevere)} 元<span class="lean">Lean 證明</span>。</p>`);
 }
 
+/* 節稅指南：內容在 rules.js 的 guide */
+let gsel='free';
+function renderGuide(){
+  const x={std:V.standardDeduction,per100k:V.vatRate*100000,smallPer100k:V.vatRate*V.smallInputCredit*100000},t=s=>esc(T(s,x));
+  $('gtabs').innerHTML=Object.entries(RULES.guide).map(([k,g])=>`<button type="button" role="tab" data-g="${k}" aria-selected="${k===gsel}">${esc(g.label)}</button>`).join('');
+  const g=RULES.guide[gsel];
+  $('gbody').innerHTML=`<p class="note" style="margin-top:12px">依 ${esc($('yr').value)} 年度規則。</p>`+g.items.map(i=>`<details class="gitem"><summary>${t(i.title)}<span class="save">${t(i.save)}</span><span class="warnline">注意：${t(i.caution)}</span></summary><ol>${i.steps.map(s=>`<li>${t(s)}</li>`).join('')}</ol></details>`).join('')+`<h3 style="margin-top:20px">日常管理</h3><ul>${g.manage.map(s=>`<li>${t(s)}</li>`).join('')}</ul>`;
+}
+function showPage(p){
+  const guide=p==='guide';
+  $('calc').hidden=$('calendar').hidden=guide;$('guide').hidden=!guide;
+  document.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-selected',b.dataset.page===p));
+  if(guide){gsel=who();renderGuide();}
+}
+$('pages').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b){history.replaceState(null,'',b.dataset.page==='guide'?'#guide':location.pathname+location.search);showPage(b.dataset.page)}});
+$('gtabs').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){gsel=b.dataset.g;renderGuide()}});
+addEventListener('hashchange',()=>showPage(location.hash==='#guide'?'guide':'trial'));
 const sync=()=>document.querySelectorAll('.sld').forEach(r=>r.value=$(r.dataset.for).value);
 $('form').addEventListener('input',e=>{if(e.target.classList.contains('sld'))$(e.target.dataset.for).value=e.target.value;else sync();render()});
 $('cmp').addEventListener('click',e=>{const b=e.target.closest('[data-who]');if(b)document.querySelector(`input[name=who][value=${b.dataset.who}]`).click()});
 $('year').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){picked=Number(b.dataset.m);renderCal()}});
 sync();
+document.querySelectorAll('input[name=who]').forEach(e=>e.addEventListener('change',()=>{if(!$('guide').hidden){gsel=who();renderGuide()}}));
+if(location.hash==='#guide')setTimeout(()=>showPage('guide'));
 /* 下拉與勾選也會觸發 input；不要再聽 change，否則離開欄位時重畫會吃掉點擊 */
 document.querySelectorAll('input[name=who]').forEach(e=>e.addEventListener('change',render));
 render();

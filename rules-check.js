@@ -4,7 +4,7 @@
   const RATES = NUMBERS.filter(k => /Rate|Pct|Bonus|Share|Credit$|Limit|legalReserve/.test(k));
   const PLANS = 'royalty expense register refund smallInput smallFile salaryMix dividend cit coInput firmInput firmBooks minor itemized rent kid care senior savings education disability split living athlete'.split(' ');
 
-  const TOP = 'updated defaultYear sources commonSources years extras plans calendar monthlyWithholding'.split(' ');
+  const TOP = 'updated defaultYear sources commonSources years extras plans calendar monthlyWithholding guide'.split(' ');
   const YEAR_META = 'extends label status sources brackets insuranceNote bigChange'.split(' ');
   const WHO = ['free', 'small', 'firm', 'co'];
   const UNITS = ['%', '萬', 'n', '元'];
@@ -75,6 +75,18 @@
       });
     });
     text('monthlyWithholding', rules.monthlyWithholding);
+    const GV = ['per100k', 'smallPer100k', 'std'];
+    Object.keys(rules.guide || {}).forEach(k => { if (!WHO.concat('common').includes(k)) bad.push('guide.' + k + ' 不認得'); });
+    WHO.concat('common').forEach(w => {
+      const g = (rules.guide || {})[w];
+      if (!g || !g.label || !Array.isArray(g.items) || !Array.isArray(g.manage)) { bad.push('guide.' + w + ' 需要 label、items、manage'); return; }
+      g.items.forEach((it, i) => {
+        const at = 'guide.' + w + ' 第 ' + (i + 1) + ' 項';
+        if (!it.title || !it.save || !it.caution || !Array.isArray(it.steps)) bad.push(at + ' 需要 title、save、caution、steps');
+        else [it.title, it.save, it.caution, ...it.steps].forEach(t => text(at, t, GV));
+      });
+      g.manage.forEach(t => text('guide.' + w + '.manage', t, GV));
+    });
     (rules.extras || []).forEach((x, i) => { text('extras 第 ' + (i + 1) + ' 條', x.title); text('extras 第 ' + (i + 1) + ' 條', x.body); });
     Object.entries(rules.years).forEach(([year, y]) => text(year + ' 年度的 insuranceNote', y.insuranceNote));
     Object.keys(rules.years).forEach(year => {
